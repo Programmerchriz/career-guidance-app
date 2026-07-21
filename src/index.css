@@ -189,7 +189,23 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
   }
+}
+
+::selection {
+  background: color-mix(in oklab, var(--primary) 35%, transparent);
+  color: white;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent);
+}
+
+img {
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .neon-auth-ui {
@@ -250,3 +266,4 @@
   border-radius: 14px;
   transition: .25s ease;
 }
+

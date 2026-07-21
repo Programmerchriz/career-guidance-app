@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import Section from "@/components/shared/Section";
 import FeatureCard from "./FeatureCard";
 
@@ -52,7 +53,13 @@ const features = [
 export default function Features() {
   return (
     <Section id="features" className="py-28">
-      <div className="mx-auto max-w-3xl text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+        className="mx-auto max-w-3xl text-center"
+      >
         <p className="font-semibold text-primary">FEATURES</p>
 
         <h2 className="mt-4 text-4xl font-bold">
@@ -63,7 +70,7 @@ export default function Features() {
           AI-powered guidance combined with real career insights to help you
           make confident decisions.
         </p>
-      </div>
+      </motion.div>
 
       <div className="mt-16 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
         {features.map((feature, index) => (

@@ -14,7 +14,9 @@ export default function Hero() {
 
         <div>
           <motion.div
-            // initial={{ opacity: 0, y: 25 }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
           >
             {/* <div
               className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary"
@@ -39,10 +41,12 @@ export default function Hero() {
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
-              <Button size="lg" className="px-10 py-6 text-lg">
-                Get Started
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
+                <Button size="lg" className="px-10 py-6 text-lg">
+                  Get Started
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </motion.div>
 
               {/* <Button variant="outline" size="lg">
                 Learn More
@@ -91,6 +95,12 @@ export default function Hero() {
           <div
             className="rounded-3xl border bg-card p-4 shadow-xl"
           >
+            <motion.div
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              whileHover={{ scale: 1.02, rotate: 0.3 }}
+            >
             <img
               src="/images/hero-dashboard-dark-2.jpg"
               alt="Career Dashboard"
@@ -102,17 +112,22 @@ export default function Hero() {
               alt="Career Dashboard"
               className="block w-full rounded-2xl dark:hidden"
             />
+            </motion.div>
           </div>
         </motion.div>
       </div>
 
       {/* Background */}
 
-      <div
+      <motion.div
+        animate={{ x: [0, 20, 0], y: [0, -15, 0] }}
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
         className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
       />
 
-      <div
+      <motion.div
+        animate={{ x: [0, -20, 0], y: [0, 15, 0] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
         className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
       />
     </Section>

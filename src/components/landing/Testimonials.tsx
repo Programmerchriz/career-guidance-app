@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import Section from "@/components/shared/Section";
 import TestimonialCard from "./TestimonialCard";
 
@@ -28,11 +29,17 @@ const testimonials = [
 export default function Testimonials() {
   return (
     <Section id="testimonials" className="py-28">
-      <div className="mx-auto max-w-3xl text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+        className="mx-auto max-w-3xl text-center"
+      >
         <p className="font-semibold text-primary">TESTIMONIALS</p>
 
         <h2 className="mt-4 text-4xl font-bold">Loved By Students</h2>
-      </div>
+      </motion.div>
 
       <div className="mt-16 grid gap-8 lg:grid-cols-3">
         {testimonials.map((testimonial, index) => (

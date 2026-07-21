@@ -8,8 +8,8 @@ export default function Contact() {
   return (
     <Section id="contact" className="py-28">
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        whileHover={{ scale: 1.01 }}
+        transition={{ duration: 0.3 }}
         viewport={{ once: true }}
         className="rounded-4xl border bg-card p-12 text-center shadow-lg"
       >
@@ -25,14 +25,16 @@ export default function Contact() {
         </p>
 
         <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <Button size="lg">
-            Get Started
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
+            <Button size="lg" className="px-10 py-6 text-lg">
+              Get Started
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </motion.div>
 
-          <Button variant="outline" size="lg">
+          {/* <Button variant="outline" size="lg">
             Learn More
-          </Button>
+          </Button> */}
         </div>
       </motion.div>
     </Section>

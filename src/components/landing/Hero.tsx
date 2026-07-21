@@ -39,14 +39,14 @@ export default function Hero() {
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
-              <Button size="lg">
+              <Button size="lg" className="px-10 py-6 text-lg">
                 Get Started
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
 
-              <Button variant="outline" size="lg">
+              {/* <Button variant="outline" size="lg">
                 Learn More
-              </Button>
+              </Button> */}
             </div>
 
             <div className="mt-12 flex flex-wrap gap-8">

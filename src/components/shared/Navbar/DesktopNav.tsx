@@ -1,5 +1,6 @@
 import NavLinks from "./NavLinks";
 import ThemeToggle from "../ThemeToggle";
+import { Button } from "@/components/ui/button";
 
 export default function DesktopNav() {
   return (
@@ -10,11 +11,13 @@ export default function DesktopNav() {
 
       <ThemeToggle />
 
-      <button className="rounded-xl border px-5 py-2">Sign In</button>
+      <Button className="rounded-xl border py-3" variant="outline">
+        Sign In
+      </Button>
 
-      <button className="rounded-xl bg-primary px-5 py-2 text-primary-foreground">
+      <Button className="rounded-xl py-3" variant="default">
         Get Started
-      </button>
+      </Button>
     </div>
   );
 }

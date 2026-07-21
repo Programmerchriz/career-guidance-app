@@ -4,13 +4,18 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import NavLinks from "./NavLinks";
 import ThemeToggle from "../ThemeToggle";
+import { Button } from "@/components/ui/button";
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
 
   return (
     <div className="lg:hidden">
-      <button onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      <button onClick={() => setOpen(!open)}>
+        {open
+          ?  <X className="hover:cursor-pointer" />
+          : <Menu className="hover:cursor-pointer" />}
+      </button>
 
       <AnimatePresence>
         {open && (
@@ -33,11 +38,13 @@ export default function MobileNav() {
 
             <ThemeToggle />
 
-            <button className="rounded-xl border py-3">Sign In</button>
+            <Button className="rounded-xl border py-3" variant="outline">
+              Sign In
+            </Button>
 
-            <button className="rounded-xl bg-primary py-3 text-primary-foreground">
+            <Button className="rounded-xl py-3" variant="default">
               Get Started
-            </button>
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>

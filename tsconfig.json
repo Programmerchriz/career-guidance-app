@@ -23,6 +23,6 @@
 
     "ignoreDeprecations": "6.0"
   },
-  "include": ["src"],
+  "include": ["src", "../career-guidance-api/src/vite-env.d.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

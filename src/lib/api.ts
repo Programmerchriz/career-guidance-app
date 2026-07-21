@@ -1,28 +1,23 @@
-const BASE_URL =
-    import.meta.env.VITE_API_URL ??
-    "http://localhost:8000/api";
+import { authClient } from "./auth";
 
-export async function api<T>(
-    endpoint: string,
-    options?: RequestInit
-): Promise<T> {
-    const response = await fetch(
-        `${BASE_URL}${endpoint}`,
-        {
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json",
-                ...options?.headers,
-            },
-            ...options,
-        }
-    );
+const API_URL =
+  import.meta.env.VITE_API_URL;
 
-    const data = await response.json();
+export async function apiFetch(
+  input: string,
+  init: RequestInit = {},
+) {
+  const tokenResult = await authClient.token();
+  const token = tokenResult.data?.token;
 
-    if (!response.ok) {
-        throw new Error(data.message);
-    }
-
-    return data;
+  return fetch(`${API_URL}${input}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: token
+        ? `Bearer ${token}`
+        : "",
+      ...init.headers,
+    },
+  });
 }

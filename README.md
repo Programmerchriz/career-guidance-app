@@ -71,3 +71,5 @@ http://localhost:5173
 ## Backend Repository
 
 The frontend communicates with the Express backend through REST APIs.
+
+npm install react-router-dom react-hook-form zod @hookform/resolvers lucide-react @neondatabase/neon-js clsx tailwind-merge class-variance-authority tailwindcss @tailwindcss/vite

@@ -1,11 +1,13 @@
 import { Route, Routes } from "react-router-dom";
+import "./index.css";
 
 import Navbar from "@/components/shared/Navbar/Navbar";
 import Landing from "@/pages/landing/Landing";
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
-import "./index.css";
+import ProtectedRoute from "@/routes/ProtectedRoute";
+import GuestRoute from "@/routes/GuestRoute";
 
 function App() {
   return (
@@ -15,9 +17,16 @@ function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Register />} />
+          </Route>
+
+          <Route element={<ProtectedRoute />}>
+            {/* <Route path="/profile" element={<Profile />} /> */}
+          </Route>
         </Routes>
       </main>
     </div>

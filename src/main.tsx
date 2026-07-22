@@ -1,22 +1,30 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import './index.css';
+import App from './App';
+
 import { BrowserRouter } from "react-router-dom";
 
-import "./index.css";
+import { NeonAuthUIProvider } from "@neondatabase/auth-ui";
 
-import { NeonAuthUIProvider } from "@neondatabase/neon-js/auth/react";
-
-import App from "./App";
 import { authClient } from "./lib/auth";
 import { ThemeProvider } from "@/providers/theme/ThemeProvider";
+import AuthProvider from "@/providers/auth/AuthProvider";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <NeonAuthUIProvider authClient={authClient}>
+    <NeonAuthUIProvider
+      authClient={authClient}
+      // social={{
+      //   providers: ['google'],
+      // }}
+      >
       <ThemeProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
+        <AuthProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </AuthProvider>
       </ThemeProvider>
     </NeonAuthUIProvider>
   </StrictMode>,

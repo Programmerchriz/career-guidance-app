@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@neondatabase/neon-js/ui/tailwind";
+@import "@neondatabase/auth-ui/tailwind";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/figtree";
@@ -207,63 +207,3 @@ img {
   user-select: none;
   -webkit-user-drag: none;
 }
-
-.neon-auth-ui {
-  /* Base */
-  --background: var(--color-dark-bg);
-  --foreground: var(--color-text-primary);
-
-  /* Cards */
-  --card: var(--color-card);
-  --card-foreground: var(--color-text-primary);
-
-  /* Popovers */
-  --popover: var(--color-card);
-  --popover-foreground: var(--color-text-primary);
-
-  /* Primary */
-  --primary: #a855f7;
-  --primary-foreground: white;
-
-  /* Secondary */
-  --secondary: var(--bg-white-5);
-  --secondary-foreground: var(--color-text-primary);
-
-  /* Accent */
-  --accent: var(--bg-purple-10);
-  --accent-foreground: var(--color-text-primary);
-
-  /* Muted */
-  --muted: var(--bg-white-5);
-  --muted-foreground: var(--color-text-secondary);
-
-  /* Inputs */
-  --border: var(--border-white-20);
-  --input: var(--bg-white-5);
-  --ring: rgba(168,85,247,.5);
-
-  /* Radius */
-  --radius: 1rem;
-}
-
-.neon-auth-ui input,
-.neon-auth-ui textarea,
-.neon-auth-ui select {
-  background: var(--bg-white-5);
-  border: 1px solid var(--border-white-20);
-  color: var(--color-text-primary);
-  border-radius: 12px;
-}
-
-.neon-auth-ui input:focus,
-.neon-auth-ui textarea:focus,
-.neon-auth-ui select:focus {
-  border-color: var(--border-purple-50);
-  box-shadow: 0 0 0 3px rgba(168,85,247,.18);
-}
-
-.neon-auth-ui button {
-  border-radius: 14px;
-  transition: .25s ease;
-}
-

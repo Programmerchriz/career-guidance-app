@@ -1,12 +1,17 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useAuth } from "@/hooks/useAuth";
 
+import UserMenu from "./UserMenu";
 import NavLinks from "./NavLinks";
 import ThemeToggle from "../ThemeToggle";
 import { Button } from "@/components/ui/button";
 
 export default function MobileNav() {
+  const { user } = useAuth();
+  const isAuthenticated = !!user;
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -38,13 +43,21 @@ export default function MobileNav() {
 
             <ThemeToggle />
 
-            <Button className="rounded-xl border py-3" variant="outline">
-              Sign In
-            </Button>
+            {
+              isAuthenticated ? (
+                <UserMenu />
+              ) : (
+                <>
+                  <Button className="rounded-xl border py-3" variant="outline">
+                    Sign In
+                  </Button>
 
-            <Button className="rounded-xl py-3" variant="default">
-              Get Started
-            </Button>
+                  <Button className="rounded-xl py-3" variant="default">
+                    Get Started
+                  </Button>
+                </>
+              )
+            }
           </motion.div>
         )}
       </AnimatePresence>

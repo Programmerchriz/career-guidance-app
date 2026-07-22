@@ -1,28 +1,28 @@
-// import { Navigate, Outlet, useLocation } from "react-router-dom";
-// import Loading from "@/components/shared/Loading";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
-// // import { useAuth } from "@/hooks/useAuth";
+import Loading from "@/components/shared/Loading";
+import { useAuth } from "@/hooks/useAuth";
 
-// export default function ProtectedRoute() {
-//   const { isAuthenticated, isLoading } = useAuth();
+export default function ProtectedRoute() {
+  const { user, isLoading } = useAuth();
 
-//   const location = useLocation();
+  const location = useLocation();
 
-//   if (isLoading) {
-//     return <Loading />
-//   }
+  if (isLoading) {
+    return <Loading />;
+  }
 
-//   if (!isAuthenticated) {
-//     return (
-//       <Navigate
-//         to="/login"
-//         replace
-//         state={{
-//           from: location,
-//         }}
-//       />
-//     );
-//   }
+  if (!user) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          from: location,
+        }}
+      />
+    );
+  }
 
-//   return <Outlet />;
-// }
+  return <Outlet />;
+}

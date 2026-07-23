@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { CheckCircle2, RotateCcw } from "lucide-react";
+import { CheckCircle2, RotateCcw, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,11 +14,13 @@ import {
 interface AssessmentCompleteProps {
   answeredQuestions: number;
   onReviewAnswers: () => void;
+  onResetAssessment: () => void;
 }
 
 export default function AssessmentComplete({
   answeredQuestions,
   onReviewAnswers,
+  onResetAssessment,
 }: AssessmentCompleteProps) {
   return (
     <motion.div
@@ -49,20 +51,20 @@ export default function AssessmentComplete({
             </CardTitle>
 
             <CardDescription className="mx-auto max-w-lg leading-relaxed">
-              You answered all {answeredQuestions} questions. Review your
-              answers before submission is added in the next phase.
+              You answered all {answeredQuestions} questions. Your progress has
+              been saved locally and is ready for submission in Phase 3.5.
             </CardDescription>
           </div>
         </CardHeader>
 
         <CardContent>
           <div className="rounded-3xl bg-muted/60 px-5 py-4 text-sm text-muted-foreground">
-            Your answers currently remain on this page only. Persistent state
-            and resume support will be added in Phase 3.4.
+            You can review your answers or restart the assessment. Final backend
+            submission will be added next.
           </div>
         </CardContent>
 
-        <CardFooter className="justify-center">
+        <CardFooter className="flex-col justify-center gap-3 sm:flex-row">
           <Button
             type="button"
             variant="outline"
@@ -71,6 +73,16 @@ export default function AssessmentComplete({
           >
             <RotateCcw data-icon="inline-start" />
             Review answers
+          </Button>
+
+          <Button
+            type="button"
+            variant="destructive"
+            size="lg"
+            onClick={onResetAssessment}
+          >
+            <Trash2 data-icon="inline-start" />
+            Start over
           </Button>
         </CardFooter>
       </Card>

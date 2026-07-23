@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { AlertCircle, RefreshCw } from "lucide-react";
 
@@ -8,114 +7,53 @@ import AssessmentProgress from "@/components/assessment/AssessmentProgress";
 import AssessmentQuestionCard from "@/components/assessment/AssessmentQuestionCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { getAssessmentQuestions } from "@/lib/assessment";
-
-import type {
-  AssessmentAnswers,
-  AssessmentQuestion,
-  AssessmentScore,
-} from "@/types/assessment";
+import { useAssessment } from "@/hooks/useAssessment";
 
 export default function Assessment() {
-  const [questions, setQuestions] = useState<AssessmentQuestion[]>([]);
-  const [answers, setAnswers] = useState<AssessmentAnswers>({});
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadQuestions() {
-      try {
-        setIsLoading(true);
-        setError(null);
-
-        const assessmentQuestions = await getAssessmentQuestions(
-          controller.signal,
-        );
-
-        setQuestions(assessmentQuestions);
-      } catch (caughtError) {
-        if (
-          caughtError instanceof DOMException &&
-          caughtError.name === "AbortError"
-        ) {
-          return;
-        }
-
-        setError(
-          caughtError instanceof Error
-            ? caughtError.message
-            : "Unable to load the assessment.",
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void loadQuestions();
-
-    return () => {
-      controller.abort();
-    };
-  }, [reloadKey]);
-
-  const currentQuestion = questions[currentIndex];
-
-  const answeredQuestions = useMemo(
-    () => Object.keys(answers).length,
-    [answers],
-  );
-
-  const selectedScore = currentQuestion
-    ? answers[currentQuestion.id]
-    : undefined;
-
-  const handleSelectScore = useCallback(
-    (score: AssessmentScore) => {
-      if (!currentQuestion) {
-        return;
-      }
-
-      setAnswers((currentAnswers) => ({
-        ...currentAnswers,
-        [currentQuestion.id]: score,
-      }));
-    },
-    [currentQuestion],
-  );
-
-  function handlePrevious() {
-    setCurrentIndex((index) => Math.max(index - 1, 0));
-  }
+  const {
+    currentIndex,
+    currentQuestion,
+    selectedScore,
+    answeredQuestions,
+    totalQuestions,
+    isComplete,
+    isLoading,
+    isSaving,
+    error,
+    setAnswer,
+    goToPreviousQuestion,
+    goToNextQuestion,
+    completeAssessment,
+    reviewAnswers,
+    resetAssessment,
+    retryLoading,
+  } = useAssessment();
 
   function handleNext() {
     if (!selectedScore) {
       return;
     }
 
-    const isLastQuestion = currentIndex === questions.length - 1;
+    const isLastQuestion = currentIndex === totalQuestions - 1;
 
     if (isLastQuestion) {
-      setIsComplete(true);
+      completeAssessment();
       return;
     }
 
-    setCurrentIndex((index) => Math.min(index + 1, questions.length - 1));
+    goToNextQuestion();
   }
 
-  function handleReviewAnswers() {
-    setIsComplete(false);
-    setCurrentIndex(Math.max(questions.length - 1, 0));
-  }
+  function handleResetAssessment() {
+    const shouldReset = window.confirm(
+      "Are you sure you want to restart the assessment? Your saved progress will be removed.",
+    );
 
-  function handleRetry() {
-    setReloadKey((key) => key + 1);
+    if (!shouldReset) {
+      return;
+    }
+
+    resetAssessment();
   }
 
   if (isLoading) {
@@ -123,14 +61,14 @@ export default function Assessment() {
   }
 
   if (error) {
-    return <AssessmentErrorState message={error} onRetry={handleRetry} />;
+    return <AssessmentErrorState message={error} onRetry={retryLoading} />;
   }
 
-  if (questions.length === 0) {
+  if (!currentQuestion || totalQuestions === 0) {
     return (
       <AssessmentErrorState
         message="No assessment questions are currently available."
-        onRetry={handleRetry}
+        onRetry={retryLoading}
       />
     );
   }
@@ -155,14 +93,14 @@ export default function Assessment() {
               </h1>
 
               <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Choose the response that best reflects your interests. There are
-                no right or wrong answers.
+                Choose the response that best reflects your interests. Your
+                progress is saved automatically.
               </p>
             </header>
 
             <AssessmentProgress
               currentQuestion={currentIndex + 1}
-              totalQuestions={questions.length}
+              totalQuestions={totalQuestions}
               answeredQuestions={answeredQuestions}
             />
 
@@ -171,22 +109,24 @@ export default function Assessment() {
                 key={currentQuestion.id}
                 question={currentQuestion}
                 selectedScore={selectedScore}
-                onSelectScore={handleSelectScore}
+                onSelectScore={(score) => setAnswer(currentQuestion.id, score)}
               />
             </AnimatePresence>
 
             <AssessmentNavigation
               isFirstQuestion={currentIndex === 0}
-              isLastQuestion={currentIndex === questions.length - 1}
+              isLastQuestion={currentIndex === totalQuestions - 1}
               canContinue={Boolean(selectedScore)}
-              onPrevious={handlePrevious}
+              isSaving={isSaving}
+              onPrevious={goToPreviousQuestion}
               onNext={handleNext}
             />
           </div>
         ) : (
           <AssessmentComplete
             answeredQuestions={answeredQuestions}
-            onReviewAnswers={handleReviewAnswers}
+            onReviewAnswers={reviewAnswers}
+            onResetAssessment={handleResetAssessment}
           />
         )}
       </div>

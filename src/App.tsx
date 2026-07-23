@@ -8,6 +8,7 @@ import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Assessment from "@/pages/onboarding/Assessment";
+import AssessmentProvider from "./providers/assessment/AssessmentProvider";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 import GuestRoute from "@/routes/GuestRoute";
 
@@ -28,7 +29,15 @@ function App() {
           </Route>
 
           <Route element={<ProtectedRoute />}>
-            <Route path="/onboarding/assessment" element={<Assessment />} />
+            <Route
+              path="/onboarding/assessment"
+              element={
+                <AssessmentProvider>
+                  <Assessment />
+                </AssessmentProvider>
+              }
+            />
+            
             {/* <Route path="/profile" element={<Profile />} /> */}
           </Route>
           

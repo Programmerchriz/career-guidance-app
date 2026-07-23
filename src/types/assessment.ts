@@ -29,3 +29,10 @@ export interface AssessmentApiResponse<T> {
   message: string;
   data: T;
 }
+
+export interface AssessmentLocalState {
+  answers: AssessmentAnswers;
+  currentIndex: number;
+  isComplete: boolean;
+  updatedAt: string;
+}

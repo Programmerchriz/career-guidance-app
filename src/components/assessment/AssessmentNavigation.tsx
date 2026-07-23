@@ -55,8 +55,8 @@ export default function AssessmentNavigation({
         </Button>
       </div>
 
-      <p className="text-center text-xs text-muted-foreground sm:text-right">
-        {isSaving ? "Saving progress..." : "Progress saved locally"}
+      <p className={`text-center text-xs ${isSaving ? "text-(--color-warning)" : "text-(--color-success)"} sm:text-right`}>
+        {isSaving ? "Saving progress..." : "Progress saved"}
       </p>
     </div>
   );

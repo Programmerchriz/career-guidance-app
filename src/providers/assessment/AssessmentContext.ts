@@ -4,6 +4,7 @@ import type {
   AssessmentAnswers,
   AssessmentQuestion,
   AssessmentScore,
+  AssessmentSubmissionData,
 } from "@/types/assessment";
 
 export interface AssessmentContextValue {
@@ -14,12 +15,17 @@ export interface AssessmentContextValue {
   selectedScore?: AssessmentScore;
   answeredQuestions: number;
   totalQuestions: number;
+
   isComplete: boolean;
   isLoading: boolean;
   isSaving: boolean;
-  hasSavedProgress: boolean;
+  isSubmitting: boolean;
   hasUnsavedChanges: boolean;
+
   error: string | null;
+  saveError: string | null;
+  submissionError: string | null;
+  submissionResult: AssessmentSubmissionData | null;
 
   setAnswer: (
     questionId: string,
@@ -28,12 +34,11 @@ export interface AssessmentContextValue {
 
   goToPreviousQuestion: () => void;
   goToNextQuestion: () => void;
-  goToQuestion: (index: number) => void;
   completeAssessment: () => void;
   reviewAnswers: () => void;
-  resetAssessment: () => void;
+  resetAssessment: () => Promise<void>;
   retryLoading: () => void;
-  validateAssessment: () => boolean;
+  submit: () => Promise<void>;
 }
 
 export const AssessmentContext =

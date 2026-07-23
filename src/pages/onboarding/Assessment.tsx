@@ -5,8 +5,11 @@ import AssessmentComplete from "@/components/assessment/AssessmentComplete";
 import AssessmentNavigation from "@/components/assessment/AssessmentNavigation";
 import AssessmentProgress from "@/components/assessment/AssessmentProgress";
 import AssessmentQuestionCard from "@/components/assessment/AssessmentQuestionCard";
+import AssessmentSuccess from "@/components/assessment/AssessmentSuccess";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+
 import { useAssessment } from "@/hooks/useAssessment";
 
 export default function Assessment() {
@@ -19,7 +22,11 @@ export default function Assessment() {
     isComplete,
     isLoading,
     isSaving,
+    isSubmitting,
     error,
+    saveError,
+    submissionError,
+    submissionResult,
     setAnswer,
     goToPreviousQuestion,
     goToNextQuestion,
@@ -27,6 +34,7 @@ export default function Assessment() {
     reviewAnswers,
     resetAssessment,
     retryLoading,
+    submit,
   } = useAssessment();
 
   function handleNext() {
@@ -34,7 +42,8 @@ export default function Assessment() {
       return;
     }
 
-    const isLastQuestion = currentIndex === totalQuestions - 1;
+    const isLastQuestion =
+      currentIndex === totalQuestions - 1;
 
     if (isLastQuestion) {
       completeAssessment();
@@ -44,7 +53,7 @@ export default function Assessment() {
     goToNextQuestion();
   }
 
-  function handleResetAssessment() {
+  async function handleResetAssessment() {
     const shouldReset = window.confirm(
       "Are you sure you want to restart the assessment? Your saved progress will be removed.",
     );
@@ -53,7 +62,7 @@ export default function Assessment() {
       return;
     }
 
-    resetAssessment();
+    await resetAssessment();
   }
 
   if (isLoading) {
@@ -61,7 +70,12 @@ export default function Assessment() {
   }
 
   if (error) {
-    return <AssessmentErrorState message={error} onRetry={retryLoading} />;
+    return (
+      <AssessmentErrorState
+        message={error}
+        onRetry={retryLoading}
+      />
+    );
   }
 
   if (!currentQuestion || totalQuestions === 0) {
@@ -81,7 +95,13 @@ export default function Assessment() {
       />
 
       <div className="mx-auto max-w-5xl">
-        {!isComplete ? (
+        {submissionResult ? (
+          <AssessmentSuccess
+            assessmentId={
+              submissionResult.assessmentId
+            }
+          />
+        ) : !isComplete ? (
           <div className="space-y-8">
             <header className="mx-auto max-w-3xl space-y-3 text-center">
               <p className="text-sm font-semibold tracking-[0.18em] text-primary uppercase">
@@ -93,8 +113,8 @@ export default function Assessment() {
               </h1>
 
               <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Choose the response that best reflects your interests. Your
-                progress is saved automatically.
+                Choose the response that best reflects your
+                interests. Your progress is saved automatically.
               </p>
             </header>
 
@@ -109,24 +129,44 @@ export default function Assessment() {
                 key={currentQuestion.id}
                 question={currentQuestion}
                 selectedScore={selectedScore}
-                onSelectScore={(score) => setAnswer(currentQuestion.id, score)}
+                onSelectScore={(score) =>
+                  setAnswer(currentQuestion.id, score)
+                }
               />
             </AnimatePresence>
 
             <AssessmentNavigation
               isFirstQuestion={currentIndex === 0}
-              isLastQuestion={currentIndex === totalQuestions - 1}
+              isLastQuestion={
+                currentIndex === totalQuestions - 1
+              }
               canContinue={Boolean(selectedScore)}
               isSaving={isSaving}
               onPrevious={goToPreviousQuestion}
               onNext={handleNext}
             />
+
+            {saveError && (
+              <p
+                role="alert"
+                className="text-center text-sm text-destructive"
+              >
+                {saveError}
+              </p>
+            )}
           </div>
         ) : (
           <AssessmentComplete
             answeredQuestions={answeredQuestions}
+            isSubmitting={isSubmitting}
+            submissionError={submissionError}
             onReviewAnswers={reviewAnswers}
-            onResetAssessment={handleResetAssessment}
+            onResetAssessment={() => {
+              void handleResetAssessment();
+            }}
+            onSubmit={() => {
+              void submit();
+            }}
           />
         )}
       </div>

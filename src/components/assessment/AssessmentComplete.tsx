@@ -1,7 +1,14 @@
 import { motion } from "framer-motion";
-import { CheckCircle2, RotateCcw, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  LoaderCircle,
+  RotateCcw,
+  Send,
+  Trash2,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+
 import {
   Card,
   CardContent,
@@ -13,14 +20,20 @@ import {
 
 interface AssessmentCompleteProps {
   answeredQuestions: number;
+  isSubmitting: boolean;
+  submissionError: string | null;
   onReviewAnswers: () => void;
   onResetAssessment: () => void;
+  onSubmit: () => void;
 }
 
 export default function AssessmentComplete({
   answeredQuestions,
+  isSubmitting,
+  submissionError,
   onReviewAnswers,
   onResetAssessment,
+  onSubmit,
 }: AssessmentCompleteProps) {
   return (
     <motion.div
@@ -47,28 +60,35 @@ export default function AssessmentComplete({
 
           <div className="space-y-2">
             <CardTitle className="text-2xl sm:text-3xl">
-              Assessment completed
+              Ready to submit
             </CardTitle>
 
             <CardDescription className="mx-auto max-w-lg leading-relaxed">
-              You answered all {answeredQuestions} questions. Your progress has
-              been saved locally and is ready for submission in Phase 3.5.
+              You answered all {answeredQuestions} questions. Review your
+              answers or submit the assessment.
             </CardDescription>
           </div>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-4">
           <div className="rounded-3xl bg-muted/60 px-5 py-4 text-sm text-muted-foreground">
-            You can review your answers or restart the assessment. Final backend
-            submission will be added next.
+            Your answers will be stored securely and prepared for career
+            recommendation analysis.
           </div>
+
+          {submissionError && (
+            <p role="alert" className="text-sm text-destructive">
+              {submissionError}
+            </p>
+          )}
         </CardContent>
 
-        <CardFooter className="flex-col justify-center gap-3 sm:flex-row">
+        <CardFooter className="flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
           <Button
             type="button"
             variant="outline"
             size="lg"
+            disabled={isSubmitting}
             onClick={onReviewAnswers}
           >
             <RotateCcw data-icon="inline-start" />
@@ -77,8 +97,31 @@ export default function AssessmentComplete({
 
           <Button
             type="button"
+            size="lg"
+            disabled={isSubmitting}
+            onClick={onSubmit}
+          >
+            {isSubmitting ? (
+              <>
+                <LoaderCircle
+                  className="animate-spin"
+                  data-icon="inline-start"
+                />
+                Submitting
+              </>
+            ) : (
+              <>
+                <Send data-icon="inline-start" />
+                Submit assessment
+              </>
+            )}
+          </Button>
+
+          <Button
+            type="button"
             variant="destructive"
             size="lg"
+            disabled={isSubmitting}
             onClick={onResetAssessment}
           >
             <Trash2 data-icon="inline-start" />

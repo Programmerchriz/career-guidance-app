@@ -3,6 +3,7 @@ import "./index.css";
 
 import Navbar from "@/components/shared/Navbar/Navbar";
 import Landing from "@/pages/landing/Landing";
+import NotFound from "@/pages/errors/NotFound";
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
@@ -17,6 +18,7 @@ function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="*" element={<NotFound />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
 
           <Route element={<GuestRoute />}>

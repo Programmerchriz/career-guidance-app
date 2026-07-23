@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import { authClient } from "@/lib/auth";
+import { apiFetch } from "@/lib/api";
 import type { AuthUser } from "@/types/auth";
 
 import { AuthContext } from "./AuthContext";
@@ -38,10 +39,13 @@ export default function AuthProvider({
   }, []);
 
   const signOut = useCallback(async () => {
+    setIsLoading(true);
+
     try {
       await authClient.signOut();
     } finally {
       setUser(null);
+      setIsLoading(false);
     }
   }, []);
 
@@ -50,15 +54,18 @@ export default function AuthProvider({
 
     async function loadUser() {
       try {
-        const result =
-          await authClient.getSession();
-
-        const currentUser =
-          result?.data?.user ?? null;
+        const result = await authClient.getSession();
+        const currentUser = result?.data?.user ?? null;
 
         if (cancelled) return;
-
         setUser(currentUser);
+
+        if (currentUser) {
+          await apiFetch("/users/sync", {
+            method: "POST",
+          });
+        }
+
       } catch (error) {
         console.error(error);
 

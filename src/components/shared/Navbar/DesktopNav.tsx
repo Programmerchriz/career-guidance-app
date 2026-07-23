@@ -1,7 +1,8 @@
 import { useAuth } from "@/hooks/useAuth";
+import { Link } from "react-router-dom";
 
 import NavLinks from "./NavLinks";
-import UserMenu from "./UserMenu";
+import UserMenu from "@/components/shared/UserMenu";
 import ThemeToggle from "../ThemeToggle";
 import { Button } from "@/components/ui/button";
 
@@ -23,11 +24,15 @@ export default function DesktopNav() {
         ) : (
           <>
             <Button className="rounded-xl border py-3" variant="outline">
-              Sign In
+              <Link to="/login">
+                Sign In
+              </Link>
             </Button>
 
             <Button className="rounded-xl py-3" variant="default">
-              Get Started
+              <Link className="" to="/signup">
+                Create Account
+              </Link>
             </Button>
           </>
         )

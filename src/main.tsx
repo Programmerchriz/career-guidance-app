@@ -11,6 +11,7 @@ import { authClient } from "./lib/auth";
 import { ThemeProvider } from "@/providers/theme/ThemeProvider";
 import AuthProvider from "@/providers/auth/AuthProvider";
 
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <NeonAuthUIProvider

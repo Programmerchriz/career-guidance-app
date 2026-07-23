@@ -1,14 +1,20 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 
-export default function ThemeToggle() {
+interface ThemeToggleProps {
+  bg?: boolean;
+};
+
+export default function ThemeToggle({
+  bg = true,
+}: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
 
   return (
     <button
       onClick={toggleTheme}
       aria-label="Toggle Theme"
-      className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-background/50 backdrop-blur-md transition-all duration-300 hover:border-primary/50 hover:shadow-md hover:cursor-pointer"
+      className={`relative flex items-center overflow-hidden rounded-xl ${bg ? "border border-border/60 bg-background/50 backdrop-blur-md hover:border-primary/50 justify-center hover:shadow-md h-11 w-11" : "ml-0.5 h-6 w-6"} transition-all duration-300 hover:cursor-pointer`}
     >
       <Sun
         className={`

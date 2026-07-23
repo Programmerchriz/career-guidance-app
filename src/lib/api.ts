@@ -1,22 +1,27 @@
 import { authClient } from "./auth";
 
-const API_URL =
-  import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL;
 
 export async function apiFetch(
-  input: string,
+  url: string,
   init: RequestInit = {},
 ) {
   const tokenResult = await authClient.token();
-  const token = tokenResult.data?.token;
+  const token =
+    (tokenResult.data as {
+      session?: {
+        token?: string;
+      };
+    })?.session?.token;
 
-  return fetch(`${API_URL}${input}`, {
+  return fetch(`${API_URL}${url}`, {
     ...init,
     headers: {
-      "Content-Type": "application/json",
       Authorization: token
         ? `Bearer ${token}`
         : "",
+      "Content-Type":
+        "application/json",
       ...init.headers,
     },
   });

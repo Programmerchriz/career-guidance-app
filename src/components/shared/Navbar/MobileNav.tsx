@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 
-import UserMenu from "./UserMenu";
+import UserMenu from "@/components/shared/UserMenu";
 import NavLinks from "./NavLinks";
 import ThemeToggle from "../ThemeToggle";
 import { Button } from "@/components/ui/button";
 
 export default function MobileNav() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isAuthenticated = !!user;
 
@@ -17,9 +19,11 @@ export default function MobileNav() {
   return (
     <div className="lg:hidden">
       <button onClick={() => setOpen(!open)}>
-        {open
-          ?  <X className="hover:cursor-pointer" />
-          : <Menu className="hover:cursor-pointer" />}
+        {open ? (
+          <X className="hover:cursor-pointer" />
+        ) : (
+          <Menu className="hover:cursor-pointer" />
+        )}
       </button>
 
       <AnimatePresence>
@@ -43,21 +47,33 @@ export default function MobileNav() {
 
             <ThemeToggle />
 
-            {
-              isAuthenticated ? (
-                <UserMenu />
-              ) : (
-                <>
-                  <Button className="rounded-xl border py-3" variant="outline">
-                    Sign In
-                  </Button>
+            {isAuthenticated ? (
+              <UserMenu onNavigate={() => setOpen(false)} />
+            ) : (
+              <>
+                <Button
+                  className="rounded-xl border py-3"
+                  onClick={() => {
+                    navigate("/login");
+                    setOpen(false);
+                  }}
+                  variant="outline"
+                >
+                  Sign In
+                </Button>
 
-                  <Button className="rounded-xl py-3" variant="default">
-                    Get Started
-                  </Button>
-                </>
-              )
-            }
+                <Button
+                  className="rounded-xl border py-3"
+                  onClick={() => {
+                    navigate("/signup");
+                    setOpen(false);
+                  }}
+                  variant="default"
+                >
+                    Create Account
+                </Button>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

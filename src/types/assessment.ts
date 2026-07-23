@@ -51,10 +51,43 @@ export interface AssessmentDraftData {
   updatedAt: string;
 }
 
+export interface AssessmentCategoryScore {
+  category: AssessmentCategory;
+  totalScore: number;
+  maximumScore: number;
+  percentage: number;
+  responseCount: number;
+}
+
+export interface RecommendationPromptAnswer {
+  questionId: string;
+  question: string;
+  category: AssessmentCategory;
+  score: number;
+}
+
+export interface RecommendationPromptPayload {
+  version: string;
+  assessmentType: "RIASEC";
+  assessmentId: string;
+  userId: string;
+  primaryCategory: AssessmentCategory;
+  secondaryCategory: AssessmentCategory | null;
+  summary: string;
+  categoryScores: AssessmentCategoryScore[];
+  answers: RecommendationPromptAnswer[];
+  instructions: string[];
+}
+
 export interface AssessmentSubmissionData {
   assessmentId: string;
   status: AssessmentStatus;
   saved: boolean;
+  primaryCategory: AssessmentCategory;
+  secondaryCategory: AssessmentCategory | null;
+  summary: string;
+  scores: AssessmentCategoryScore[];
+  recommendationPayload: RecommendationPromptPayload;
   createdAt: string;
   updatedAt: string;
 }

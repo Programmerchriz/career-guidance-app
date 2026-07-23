@@ -8,6 +8,7 @@ import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Assessment from "@/pages/onboarding/Assessment";
+import RecommendationGeneration from "@/pages/recommendations/RecommendationGeneration";
 import AssessmentProvider from "./providers/assessment/AssessmentProvider";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 import GuestRoute from "@/routes/GuestRoute";
@@ -38,6 +39,11 @@ function App() {
               }
             />
             
+            <Route
+              path="/recommendations/generate"
+              element={<RecommendationGeneration />}
+            />
+
             {/* <Route path="/profile" element={<Profile />} /> */}
           </Route>
           

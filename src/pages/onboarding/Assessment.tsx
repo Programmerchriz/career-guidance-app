@@ -97,9 +97,16 @@ export default function Assessment() {
       <div className="mx-auto max-w-5xl">
         {submissionResult ? (
           <AssessmentSuccess
-            // assessmentId={
-            //   submissionResult.assessmentId
-            // }
+            assessmentId={
+              submissionResult.assessmentId
+            }
+            primaryCategory={
+              submissionResult.primaryCategory
+            }
+            secondaryCategory={
+              submissionResult.secondaryCategory
+            }
+            summary={submissionResult.summary}
           />
         ) : !isComplete ? (
           <div className="space-y-8">

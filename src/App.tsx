@@ -7,6 +7,7 @@ import NotFound from "@/pages/errors/NotFound";
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
+import Assessment from "@/pages/onboarding/Assessment";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 import GuestRoute from "@/routes/GuestRoute";
 
@@ -18,8 +19,8 @@ function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="*" element={<NotFound />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          
 
           <Route element={<GuestRoute />}>
             <Route path="/login" element={<Login />} />
@@ -27,8 +28,11 @@ function App() {
           </Route>
 
           <Route element={<ProtectedRoute />}>
+            <Route path="/onboarding/assessment" element={<Assessment />} />
             {/* <Route path="/profile" element={<Profile />} /> */}
           </Route>
+          
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </div>

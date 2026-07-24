@@ -7,6 +7,7 @@ import NotFound from "@/pages/errors/NotFound";
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
+import Dashboard from "@/pages/dashboard/Dashboard";
 import Assessment from "@/pages/onboarding/Assessment";
 import RecommendationGeneration from "@/pages/recommendations/RecommendationGeneration";
 import RecommendationReady from "@/pages/recommendations/RecommendationReady";
@@ -31,6 +32,11 @@ function App() {
           </Route>
 
           <Route element={<ProtectedRoute />}>
+            <Route
+              path="/dashboard"
+              element={<Dashboard />}
+            />
+            
             <Route
               path="/onboarding/assessment"
               element={

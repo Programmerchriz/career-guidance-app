@@ -28,6 +28,7 @@ import type { CareerRecommendation } from "@/types/recommendation";
 
 import MatchScoreBadge from "./MatchScoreBadge";
 import SavedCareerButton from "./SavedCareerButton";
+import { useState } from "react";
 
 interface RecommendationCardProps {
   recommendation: CareerRecommendation;
@@ -42,6 +43,9 @@ export default function RecommendationCard({
   isSaving,
   onToggleSaved,
 }: RecommendationCardProps) {
+  const [ accordionOpen, setaccordionOpen ] = useState(false);
+  const handleAccordion = () => setaccordionOpen(!accordionOpen);
+
   const {
     career,
     rank,
@@ -52,8 +56,7 @@ export default function RecommendationCard({
     secondaryCategory,
   } = recommendation;
 
-  const recommendationExplanation =
-    aiExplanation || explanation || career.description;
+  const recommendationExplanation = aiExplanation || explanation || career.description;
 
   return (
     <motion.article
@@ -90,9 +93,11 @@ export default function RecommendationCard({
                 {career.title}
               </CardTitle>
 
-              <CardDescription className="leading-relaxed">
-                {recommendationExplanation}
-              </CardDescription>
+              <div>
+                <CardDescription className="leading-relaxed">
+                  {recommendationExplanation}
+                </CardDescription>
+              </div>
             </div>
           </div>
 
@@ -159,10 +164,15 @@ export default function RecommendationCard({
 
           <Accordion className="rounded-3xl">
             <AccordionItem value="career-details">
-              <AccordionTrigger>More career details</AccordionTrigger>
+              <AccordionTrigger
+                className={`${accordionOpen ? "pt-6 px-6" : ""}`}
+                onClick={handleAccordion}
+              >
+                More career details
+              </AccordionTrigger>
 
               <AccordionContent>
-                <div className="space-y-5">
+                <div className="space-y-5 px-3">
                   <DetailSection
                     title="About this career"
                     content={career.description}
@@ -180,6 +190,7 @@ export default function RecommendationCard({
                         ? career.industries
                         : [career.industry]
                     }
+                    className="mb-3"
                   />
 
                   {aiExplanation ? (
@@ -214,7 +225,7 @@ interface InformationItemProps {
 
 function InformationItem({ icon: Icon, label, value }: InformationItemProps) {
   return (
-    <div className="rounded-2xl border border-border/60 bg-muted/30 p-4">
+    <div className="rounded-2xl border border-border/60 bg-muted/30 p-4 px-6">
       <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         <Icon className="size-4 text-primary" />
         {label}
@@ -228,16 +239,16 @@ function InformationItem({ icon: Icon, label, value }: InformationItemProps) {
 function DetailSection({ title, content }: { title: string; content: string }) {
   return (
     <div>
-      <h3 className="mb-2 font-heading font-medium">{title}</h3>
+      <h3 className="my-2 font-heading font-medium">{title}</h3>
 
       <p className="leading-relaxed text-muted-foreground">{content}</p>
     </div>
   );
 }
 
-function DetailList({ title, values }: { title: string; values: string[] }) {
+function DetailList({ title, values, className }: { title: string; values: string[], className?: string }) {
   return (
-    <div>
+    <div className={className ?? ""}>
       <h3 className="mb-2 font-heading font-medium">{title}</h3>
 
       {values.length > 0 ? (

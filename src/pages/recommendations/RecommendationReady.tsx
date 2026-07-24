@@ -416,7 +416,7 @@ function DashboardHeader({
       </div>
 
       <Button variant="outline" size="lg" className="w-full lg:w-auto">
-        <Link to="/onboarding/assessment" className="flex items-center">
+        <Link to="/onboarding/assessment" className="flex gap-3 items-center">
           <ArrowLeft data-icon="inline-start" />
           Retake assessment
         </Link>

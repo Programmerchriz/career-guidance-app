@@ -78,6 +78,7 @@ export default function RecommendationCard({
           <div className="flex min-w-0 items-start gap-4">
             <MatchScoreBadge score={matchScore} />
 
+            {/* Fix needed */}
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">

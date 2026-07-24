@@ -1,4 +1,6 @@
-import type { AssessmentCategory } from "./assessment";
+import type {
+  AssessmentCategory,
+} from "./assessment";
 
 export type RecommendationStatus =
   | "PENDING"
@@ -18,6 +20,9 @@ export interface RecommendationCareer {
   skills: string[];
   salaryRange: string | null;
   outlook: string | null;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface CareerRecommendation {
@@ -59,6 +64,37 @@ export interface RecommendationBatch {
   updatedAt: string;
 }
 
+export interface SavedCareer {
+  id: string;
+  userId: string;
+  careerId: string;
+  career: RecommendationCareer;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaginationData {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface RecommendationHistoryData {
+  batches: RecommendationBatch[];
+  pagination: PaginationData;
+}
+
+export interface SavedCareerListData {
+  savedCareers: SavedCareer[];
+  pagination: PaginationData;
+}
+
+export interface RemoveSavedCareerData {
+  careerId: string;
+  removed: boolean;
+}
+
 export interface GenerateRecommendationPayload {
   assessmentId: string;
   limit?: number;
@@ -85,4 +121,3 @@ export class RecommendationApiError extends Error {
     super(message);
   }
 }
-

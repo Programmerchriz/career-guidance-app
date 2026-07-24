@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/api";
 import type {
   AssessmentApiResponse,
   AssessmentDraftData,
+  AssessmentDraftPayload,
   AssessmentQuestion,
   AssessmentQuestionsData,
   AssessmentResponseInput,
@@ -59,29 +60,21 @@ export async function resumeAssessment(
 }
 
 export async function saveAssessmentDraft(
-  responses: AssessmentResponseInput[],
-  currentQuestionIndex: number,
+  payload: AssessmentDraftPayload,
 ): Promise<AssessmentDraftData> {
   const response = await apiFetch(
     "/assessment/draft",
     {
       method: "PATCH",
-      body: JSON.stringify({
-        responses,
-        currentQuestionIndex,
-      }),
+      body: JSON.stringify(payload),
     },
   );
 
-  const result =
-    (await response.json()) as AssessmentApiResponse<AssessmentDraftData>;
-
-  if (!response.ok || !result.success) {
-    throw new Error(
-      result.message ||
-        "Unable to save assessment progress.",
-    );
-  }
+  const result = (await response.json()) as {
+    success: boolean;
+    message: string;
+    data: AssessmentDraftData;
+  };
 
   return result.data;
 }

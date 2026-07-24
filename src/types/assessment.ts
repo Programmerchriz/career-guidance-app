@@ -33,21 +33,37 @@ export interface AssessmentQuestionsData {
   questions: AssessmentQuestion[];
 }
 
-export interface AssessmentResumeData {
-  assessmentId: string;
-  status: AssessmentStatus;
-  currentQuestionIndex: number;
+export interface AssessmentDraftPayload {
   responses: AssessmentResponseInput[];
-  createdAt: string;
-  updatedAt: string;
+  currentQuestionIndex: number;
+  draftVersion: number;
 }
 
 export interface AssessmentDraftData {
   assessmentId: string;
   status: AssessmentStatus;
   currentQuestionIndex: number;
+  draftVersion: number;
   saved: boolean;
+  ignoredAsStale: boolean;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface AssessmentResumeData {
+  assessmentId: string;
+  status: AssessmentStatus;
+  currentQuestionIndex: number;
+  draftVersion: number;
+  responses: AssessmentResponseInput[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AssessmentLocalState {
+  answers: AssessmentAnswers;
+  currentIndex: number;
+  draftVersion: number;
   updatedAt: string;
 }
 
@@ -89,12 +105,6 @@ export interface AssessmentSubmissionData {
   scores: AssessmentCategoryScore[];
   recommendationPayload: RecommendationPromptPayload;
   createdAt: string;
-  updatedAt: string;
-}
-
-export interface AssessmentLocalState {
-  answers: AssessmentAnswers;
-  currentIndex: number;
   updatedAt: string;
 }
 

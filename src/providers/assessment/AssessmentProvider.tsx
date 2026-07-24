@@ -10,22 +10,26 @@ import {
 import {
   getAssessmentQuestions,
   resumeAssessment,
-  saveAssessmentDraft,
   submitAssessment,
 } from "@/lib/assessment";
+
+import { AssessmentSaveQueue } from "@/lib/assessment-save-queue";
 
 import { AssessmentContext } from "./AssessmentContext";
 
 import type {
   AssessmentAnswers,
+  AssessmentDraftPayload,
   AssessmentLocalState,
   AssessmentQuestion,
   AssessmentResponseInput,
+  AssessmentResumeData,
   AssessmentScore,
   AssessmentSubmissionData,
 } from "@/types/assessment";
 
-const STORAGE_KEY = "career-guidance:assessment-progress";
+const STORAGE_KEY =
+  "career-guidance:assessment-progress";
 
 const AUTOSAVE_DELAY = 800;
 
@@ -36,71 +40,217 @@ interface AssessmentProviderProps {
 export default function AssessmentProvider({
   children,
 }: AssessmentProviderProps) {
-  const [questions, setQuestions] = useState<AssessmentQuestion[]>([]);
+  const [questions, setQuestions] = useState<
+    AssessmentQuestion[]
+  >([]);
 
-  const [answers, setAnswers] = useState<AssessmentAnswers>({});
+  const [answers, setAnswers] =
+    useState<AssessmentAnswers>({});
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] =
+    useState(0);
 
-  const [isComplete, setIsComplete] = useState(false);
+  const [isComplete, setIsComplete] =
+    useState(false);
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] =
+    useState(true);
 
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] =
+    useState(false);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
 
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [
+    hasUnsavedChanges,
+    setHasUnsavedChanges,
+  ] = useState(false);
 
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<
+    string | null
+  >(null);
 
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] =
+    useState<string | null>(null);
 
-  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [
+    submissionError,
+    setSubmissionError,
+  ] = useState<string | null>(null);
 
-  const [submissionResult, setSubmissionResult] =
-    useState<AssessmentSubmissionData | null>(null);
+  const [
+    submissionResult,
+    setSubmissionResult,
+  ] =
+    useState<AssessmentSubmissionData | null>(
+      null,
+    );
 
-  const [reloadKey, setReloadKey] = useState(0);
+  const [reloadKey, setReloadKey] =
+    useState(0);
 
   const hasHydratedRef = useRef(false);
-  const lastSavedSnapshotRef = useRef("");
 
+  const lastSavedSnapshotRef =
+    useRef("");
+
+  const draftVersionRef = useRef(0);
+
+  const saveQueueRef =
+    useRef<AssessmentSaveQueue | null>(null);
+
+  /*
+   * Create the save queue after render.
+   *
+   * This avoids accessing refs while React is
+   * rendering the provider.
+   */
   useEffect(() => {
-    const controller = new AbortController();
+    const queue = new AssessmentSaveQueue(
+      (result) => {
+        draftVersionRef.current = Math.max(
+          draftVersionRef.current,
+          result.draftVersion,
+        );
+
+        /*
+         * Only mark everything as saved when this
+         * result represents the newest known draft.
+         *
+         * An older request may finish while a newer
+         * snapshot is still queued.
+         */
+        if (
+          result.draftVersion >=
+          draftVersionRef.current
+        ) {
+          setIsSaving(false);
+          setHasUnsavedChanges(false);
+          setSaveError(null);
+
+          const savedState =
+            readLocalState();
+
+          if (savedState) {
+            lastSavedSnapshotRef.current =
+              createSnapshotKey(
+                savedState.answers,
+                savedState.currentIndex,
+              );
+          }
+        }
+      },
+      (caughtError) => {
+        setIsSaving(false);
+        setHasUnsavedChanges(true);
+
+        setSaveError(
+          caughtError instanceof Error
+            ? caughtError.message
+            : "Unable to save assessment progress.",
+        );
+      },
+    );
+
+    saveQueueRef.current = queue;
+
+    return () => {
+      queue.stop();
+
+      if (saveQueueRef.current === queue) {
+        saveQueueRef.current = null;
+      }
+    };
+  }, []);
+
+  /*
+   * Load questions and restore progress.
+   *
+   * resolveInitialState() compares the local and
+   * server drafts and returns the newest valid one.
+   */
+  useEffect(() => {
+    const controller =
+      new AbortController();
 
     async function loadAssessment() {
       try {
         setError(null);
 
-        const [assessmentQuestions, serverDraft] = await Promise.all([
-          getAssessmentQuestions(controller.signal),
-          resumeAssessment(controller.signal),
+        const [
+          assessmentQuestions,
+          serverDraft,
+        ] = await Promise.all([
+          getAssessmentQuestions(
+            controller.signal,
+          ),
+          resumeAssessment(
+            controller.signal,
+          ),
         ]);
 
         if (controller.signal.aborted) {
           return;
         }
 
-        const restoredState = resolveInitialState(
+        const restoredState =
+          resolveInitialState(
+            assessmentQuestions,
+            serverDraft,
+          );
+
+        /*
+         * This is where server/local progress is
+         * restored.
+         */
+        setQuestions(
           assessmentQuestions,
-          serverDraft,
         );
 
-        setQuestions(assessmentQuestions);
-        setAnswers(restoredState.answers);
-        setCurrentIndex(restoredState.currentIndex);
-
-        lastSavedSnapshotRef.current = createSnapshot(
+        setAnswers(
           restoredState.answers,
+        );
+
+        setCurrentIndex(
           restoredState.currentIndex,
+        );
+
+        draftVersionRef.current =
+          restoredState.draftVersion;
+
+        lastSavedSnapshotRef.current =
+          createSnapshotKey(
+            restoredState.answers,
+            restoredState.currentIndex,
+          );
+
+        /*
+         * Keep localStorage synchronized with
+         * whichever source was selected.
+         */
+        const localState =
+          createLocalState(
+            restoredState.answers,
+            restoredState.currentIndex,
+            restoredState.draftVersion,
+          );
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(localState),
+        );
+
+        setHasUnsavedChanges(
+          restoredState.needsServerSave,
         );
 
         hasHydratedRef.current = true;
       } catch (caughtError) {
         if (
           caughtError instanceof DOMException &&
-          caughtError.name === "AbortError"
+          caughtError.name ===
+            "AbortError"
         ) {
           return;
         }
@@ -111,7 +261,9 @@ export default function AssessmentProvider({
             : "Unable to load the assessment.",
         );
       } finally {
-        if (!controller.signal.aborted) {
+        if (
+          !controller.signal.aborted
+        ) {
           setIsLoading(false);
         }
       }
@@ -124,54 +276,116 @@ export default function AssessmentProvider({
     };
   }, [reloadKey]);
 
+  /*
+   * Store the newest state locally immediately,
+   * then queue the complete snapshot for the
+   * backend after the debounce delay.
+   */
   useEffect(() => {
-    if (!hasHydratedRef.current || questions.length === 0 || submissionResult) {
+    if (
+      !hasHydratedRef.current ||
+      questions.length === 0 ||
+      submissionResult
+    ) {
       return;
     }
 
-    const snapshot = createSnapshot(answers, currentIndex);
+    const snapshotKey =
+      createSnapshotKey(
+        answers,
+        currentIndex,
+      );
 
-    if (snapshot === lastSavedSnapshotRef.current) {
+    if (
+      snapshotKey ===
+        lastSavedSnapshotRef.current &&
+      !hasUnsavedChanges
+    ) {
       return;
     }
 
-    const localState: AssessmentLocalState = {
-      answers,
-      currentIndex,
-      updatedAt: new Date().toISOString(),
-    };
+    const currentLocalState =
+      createLocalState(
+        answers,
+        currentIndex,
+        draftVersionRef.current,
+      );
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(localState));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(
+        currentLocalState,
+      ),
+    );
 
-    const timeout = window.setTimeout(async () => {
-      try {
+    const timeoutId =
+      window.setTimeout(() => {
+        const queue =
+          saveQueueRef.current;
+
+        if (!queue) {
+          return;
+        }
+
+        const nextVersion =
+          draftVersionRef.current + 1;
+
+        draftVersionRef.current =
+          nextVersion;
+
+        const versionedLocalState =
+          createLocalState(
+            answers,
+            currentIndex,
+            nextVersion,
+          );
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(
+            versionedLocalState,
+          ),
+        );
+
+        const payload: AssessmentDraftPayload =
+          {
+            responses:
+              answersToResponses(
+                answers,
+              ),
+            currentQuestionIndex:
+              currentIndex,
+            draftVersion:
+              nextVersion,
+          };
+
         setIsSaving(true);
         setSaveError(null);
 
-        await saveAssessmentDraft(answersToResponses(answers), currentIndex);
-
-        lastSavedSnapshotRef.current = snapshot;
-
-        setHasUnsavedChanges(false);
-      } catch (caughtError) {
-        setSaveError(
-          caughtError instanceof Error
-            ? caughtError.message
-            : "Unable to save assessment progress.",
-        );
-      } finally {
-        setIsSaving(false);
-      }
-    }, AUTOSAVE_DELAY);
+        queue.enqueue(payload);
+      }, AUTOSAVE_DELAY);
 
     return () => {
-      window.clearTimeout(timeout);
+      window.clearTimeout(
+        timeoutId,
+      );
     };
-  }, [answers, currentIndex, questions.length, submissionResult]);
+  }, [
+    answers,
+    currentIndex,
+    hasUnsavedChanges,
+    questions.length,
+    submissionResult,
+  ]);
 
   useEffect(() => {
-    function handleBeforeUnload(event: BeforeUnloadEvent) {
-      if (!hasUnsavedChanges) {
+    function handleBeforeUnload(
+      event: BeforeUnloadEvent,
+    ) {
+      if (
+        !hasUnsavedChanges &&
+        !isSaving
+      ) {
         return;
       }
 
@@ -179,30 +393,48 @@ export default function AssessmentProvider({
       event.returnValue = "";
     }
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener(
+      "beforeunload",
+      handleBeforeUnload,
+    );
 
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener(
+        "beforeunload",
+        handleBeforeUnload,
+      );
     };
-  }, [hasUnsavedChanges]);
+  }, [
+    hasUnsavedChanges,
+    isSaving,
+  ]);
 
-  const currentQuestion = questions[currentIndex];
+  const currentQuestion =
+    questions[currentIndex];
 
-  const answeredQuestions = useMemo(
-    () => Object.keys(answers).length,
-    [answers],
-  );
+  const answeredQuestions =
+    useMemo(
+      () =>
+        Object.keys(answers).length,
+      [answers],
+    );
 
-  const selectedScore = currentQuestion
-    ? answers[currentQuestion.id]
-    : undefined;
+  const selectedScore =
+    currentQuestion
+      ? answers[currentQuestion.id]
+      : undefined;
 
   const setAnswer = useCallback(
-    (questionId: string, score: AssessmentScore) => {
-      setAnswers((currentAnswers) => ({
-        ...currentAnswers,
-        [questionId]: score,
-      }));
+    (
+      questionId: string,
+      score: AssessmentScore,
+    ) => {
+      setAnswers(
+        (currentAnswers) => ({
+          ...currentAnswers,
+          [questionId]: score,
+        }),
+      );
 
       setHasUnsavedChanges(true);
       setSaveError(null);
@@ -210,108 +442,189 @@ export default function AssessmentProvider({
     [],
   );
 
-  const goToPreviousQuestion = useCallback(() => {
-    setCurrentIndex((index) => Math.max(index - 1, 0));
+  const goToPreviousQuestion =
+    useCallback(() => {
+      setCurrentIndex((index) =>
+        Math.max(index - 1, 0),
+      );
 
-    setHasUnsavedChanges(true);
-  }, []);
+      setHasUnsavedChanges(true);
+    }, []);
 
-  const goToNextQuestion = useCallback(() => {
-    setCurrentIndex((index) =>
-      Math.min(index + 1, Math.max(questions.length - 1, 0)),
-    );
+  const goToNextQuestion =
+    useCallback(() => {
+      setCurrentIndex((index) =>
+        Math.min(
+          index + 1,
+          Math.max(
+            questions.length - 1,
+            0,
+          ),
+        ),
+      );
 
-    setHasUnsavedChanges(true);
-  }, [questions.length]);
+      setHasUnsavedChanges(true);
+    }, [questions.length]);
 
-  const completeAssessment = useCallback(() => {
-    const isValid = questions.every(
-      (question) => answers[question.id] !== undefined,
-    );
+  const completeAssessment =
+    useCallback(() => {
+      const isValid =
+        questions.every(
+          (question) =>
+            answers[
+              question.id
+            ] !== undefined,
+        );
 
-    if (!isValid) {
-      setSubmissionError("All assessment questions must be answered.");
-      return;
-    }
+      if (!isValid) {
+        setSubmissionError(
+          "All assessment questions must be answered.",
+        );
 
-    setIsComplete(true);
-    setSubmissionError(null);
-  }, [answers, questions]);
+        return;
+      }
 
-  const reviewAnswers = useCallback(() => {
-    setIsComplete(false);
-    setCurrentIndex(Math.max(questions.length - 1, 0));
-  }, [questions.length]);
+      setIsComplete(true);
+      setSubmissionError(null);
+    }, [answers, questions]);
 
-  const resetAssessment = useCallback(async () => {
-    localStorage.removeItem(STORAGE_KEY);
+  const reviewAnswers =
+    useCallback(() => {
+      setIsComplete(false);
 
-    setAnswers({});
-    setCurrentIndex(0);
-    setIsComplete(false);
-    setSubmissionResult(null);
-    setSubmissionError(null);
-    setSaveError(null);
+      setCurrentIndex(
+        Math.max(
+          questions.length - 1,
+          0,
+        ),
+      );
+    }, [questions.length]);
 
-    const emptySnapshot = createSnapshot({}, 0);
+  const resetAssessment =
+    useCallback(async () => {
+      const queue =
+        saveQueueRef.current;
 
-    lastSavedSnapshotRef.current = emptySnapshot;
+      queue?.clear();
 
-    try {
+      const nextVersion =
+        draftVersionRef.current + 1;
+
+      draftVersionRef.current =
+        nextVersion;
+
+      const emptyAnswers: AssessmentAnswers =
+        {};
+
+      const emptyLocalState =
+        createLocalState(
+          emptyAnswers,
+          0,
+          nextVersion,
+        );
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(
+          emptyLocalState,
+        ),
+      );
+
+      lastSavedSnapshotRef.current =
+        createSnapshotKey(
+          emptyAnswers,
+          0,
+        );
+
+      setAnswers(emptyAnswers);
+      setCurrentIndex(0);
+      setIsComplete(false);
+      setSubmissionResult(null);
+      setSubmissionError(null);
+      setSaveError(null);
+      setHasUnsavedChanges(true);
       setIsSaving(true);
 
-      await saveAssessmentDraft([], 0);
+      queue?.enqueue({
+        responses: [],
+        currentQuestionIndex: 0,
+        draftVersion:
+          nextVersion,
+      });
+    }, []);
 
-      setHasUnsavedChanges(false);
-    } catch (caughtError) {
-      setSaveError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Unable to reset assessment progress.",
+  const submit =
+    useCallback(async () => {
+      const isValid =
+        questions.every(
+          (question) =>
+            answers[
+              question.id
+            ] !== undefined,
+        );
+
+      if (!isValid) {
+        setSubmissionError(
+          "All assessment questions must be answered before submission.",
+        );
+
+        return;
+      }
+
+      try {
+        setIsSubmitting(true);
+        setSubmissionError(null);
+
+        /*
+         * Finish the newest queued draft save before
+         * marking the assessment as completed.
+         */
+        await saveQueueRef.current?.flush();
+
+        const result =
+          await submitAssessment(
+            answersToResponses(
+              answers,
+            ),
+          );
+
+        localStorage.removeItem(
+          STORAGE_KEY,
+        );
+
+        saveQueueRef.current?.clear();
+
+        setSubmissionResult(
+          result,
+        );
+
+        setHasUnsavedChanges(
+          false,
+        );
+
+        setIsSaving(false);
+      } catch (caughtError) {
+        setSubmissionError(
+          caughtError instanceof Error
+            ? caughtError.message
+            : "Unable to submit assessment.",
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    }, [answers, questions]);
+
+  const retryLoading =
+    useCallback(() => {
+      hasHydratedRef.current =
+        false;
+
+      setIsLoading(true);
+
+      setReloadKey(
+        (key) => key + 1,
       );
-    } finally {
-      setIsSaving(false);
-    }
-  }, []);
-
-  const submit = useCallback(async () => {
-    const isValid = questions.every(
-      (question) => answers[question.id] !== undefined,
-    );
-
-    if (!isValid) {
-      setSubmissionError(
-        "All assessment questions must be answered before submission.",
-      );
-      return;
-    }
-
-    try {
-      setIsSubmitting(true);
-      setSubmissionError(null);
-
-      const result = await submitAssessment(answersToResponses(answers));
-
-      localStorage.removeItem(STORAGE_KEY);
-
-      setSubmissionResult(result);
-      setHasUnsavedChanges(false);
-    } catch (caughtError) {
-      setSubmissionError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Unable to submit assessment.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [answers, questions]);
-
-  const retryLoading = useCallback(() => {
-    hasHydratedRef.current = false;
-    setIsLoading(true);
-    setReloadKey((key) => key + 1);
-  }, []);
+    }, []);
 
   const value = useMemo(
     () => ({
@@ -321,7 +634,8 @@ export default function AssessmentProvider({
       currentQuestion,
       selectedScore,
       answeredQuestions,
-      totalQuestions: questions.length,
+      totalQuestions:
+        questions.length,
       isComplete,
       isLoading,
       isSaving,
@@ -368,84 +682,195 @@ export default function AssessmentProvider({
   );
 
   return (
-    <AssessmentContext.Provider value={value}>
+    <AssessmentContext.Provider
+      value={value}
+    >
       {children}
     </AssessmentContext.Provider>
   );
 }
 
+interface RestoredAssessmentState {
+  answers: AssessmentAnswers;
+  currentIndex: number;
+  draftVersion: number;
+  needsServerSave: boolean;
+}
+
 function resolveInitialState(
   questions: AssessmentQuestion[],
-  serverDraft: {
-    responses: AssessmentResponseInput[];
-    currentQuestionIndex: number;
-    updatedAt: string;
-  } | null,
-) {
-  const localState = readLocalState();
+  serverDraft:
+    | AssessmentResumeData
+    | null,
+): RestoredAssessmentState {
+  const localState =
+    readLocalState();
 
-  const validQuestionIds = new Set(questions.map((question) => question.id));
+  const validQuestionIds =
+    new Set(
+      questions.map(
+        (question) =>
+          question.id,
+      ),
+    );
 
-  const serverUpdatedAt = serverDraft
-    ? new Date(serverDraft.updatedAt).getTime()
-    : 0;
+  const serverUpdatedAt =
+    serverDraft
+      ? new Date(
+          serverDraft.updatedAt,
+        ).getTime()
+      : 0;
 
-  const localUpdatedAt = localState
-    ? new Date(localState.updatedAt).getTime()
-    : 0;
+  const localUpdatedAt =
+    localState
+      ? new Date(
+          localState.updatedAt,
+        ).getTime()
+      : 0;
 
-  if (localState && localUpdatedAt > serverUpdatedAt) {
+  const serverVersion =
+    serverDraft?.draftVersion ??
+    0;
+
+  const localVersion =
+    localState?.draftVersion ??
+    0;
+
+  const highestKnownVersion =
+    Math.max(
+      serverVersion,
+      localVersion,
+    );
+
+  /*
+   * Restore local progress when it is newer than
+   * the server copy.
+   *
+   * needsServerSave is true so the local snapshot
+   * will be queued for backend synchronization.
+   */
+  if (
+    localState &&
+    localUpdatedAt >
+      serverUpdatedAt
+  ) {
     return {
-      answers: filterValidAnswers(localState.answers, validQuestionIds),
-      currentIndex: clampIndex(localState.currentIndex, questions.length),
+      answers:
+        filterValidAnswers(
+          localState.answers,
+          validQuestionIds,
+        ),
+
+      currentIndex:
+        clampIndex(
+          localState.currentIndex,
+          questions.length,
+        ),
+
+      draftVersion:
+        highestKnownVersion,
+
+      needsServerSave: true,
     };
   }
 
+  /*
+   * Otherwise restore the server draft.
+   */
   if (serverDraft) {
     return {
-      answers: responsesToAnswers(serverDraft.responses, validQuestionIds),
-      currentIndex: clampIndex(
-        serverDraft.currentQuestionIndex,
-        questions.length,
-      ),
+      answers:
+        responsesToAnswers(
+          serverDraft.responses,
+          validQuestionIds,
+        ),
+
+      currentIndex:
+        clampIndex(
+          serverDraft.currentQuestionIndex,
+          questions.length,
+        ),
+
+      draftVersion:
+        serverVersion,
+
+      needsServerSave: false,
     };
   }
 
+  /*
+   * No local or server draft exists.
+   */
   return {
     answers: {},
     currentIndex: 0,
+    draftVersion: 0,
+    needsServerSave: false,
   };
 }
 
-function readLocalState(): AssessmentLocalState | null {
+function readLocalState():
+  | AssessmentLocalState
+  | null {
   try {
-    const savedValue = localStorage.getItem(STORAGE_KEY);
+    const savedValue =
+      localStorage.getItem(
+        STORAGE_KEY,
+      );
 
     if (!savedValue) {
       return null;
     }
 
-    const parsedValue = JSON.parse(savedValue) as Partial<AssessmentLocalState>;
+    const parsedValue =
+      JSON.parse(
+        savedValue,
+      ) as Partial<AssessmentLocalState>;
 
     if (
       !parsedValue.answers ||
-      typeof parsedValue.answers !== "object" ||
-      typeof parsedValue.currentIndex !== "number"
+      typeof parsedValue.answers !==
+        "object" ||
+      typeof parsedValue.currentIndex !==
+        "number"
     ) {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(
+        STORAGE_KEY,
+      );
+
       return null;
     }
 
     return {
-      answers: parsedValue.answers as AssessmentAnswers,
-      currentIndex: parsedValue.currentIndex,
+      answers:
+        parsedValue.answers as AssessmentAnswers,
+
+      currentIndex:
+        parsedValue.currentIndex,
+
+      draftVersion:
+        typeof parsedValue.draftVersion ===
+          "number" &&
+        Number.isInteger(
+          parsedValue.draftVersion,
+        ) &&
+        parsedValue.draftVersion >= 0
+          ? parsedValue.draftVersion
+          : 0,
+
       updatedAt:
-        typeof parsedValue.updatedAt === "string"
+        typeof parsedValue.updatedAt ===
+        "string"
           ? parsedValue.updatedAt
-          : new Date(0).toISOString(),
+          : new Date(
+              0,
+            ).toISOString(),
     };
   } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(
+      STORAGE_KEY,
+    );
+
     return null;
   }
 }
@@ -455,49 +880,102 @@ function filterValidAnswers(
   validQuestionIds: Set<string>,
 ) {
   return Object.fromEntries(
-    Object.entries(answers).filter(
+    Object.entries(
+      answers,
+    ).filter(
       ([questionId, score]) =>
-        validQuestionIds.has(questionId) && isAssessmentScore(score),
+        validQuestionIds.has(
+          questionId,
+        ) &&
+        isAssessmentScore(
+          score,
+        ),
     ),
   ) as AssessmentAnswers;
 }
 
 function responsesToAnswers(
-  responses: AssessmentResponseInput[],
+  responses:
+    AssessmentResponseInput[],
   validQuestionIds: Set<string>,
 ) {
   return Object.fromEntries(
     responses
       .filter(
         (response) =>
-          validQuestionIds.has(response.questionId) &&
-          isAssessmentScore(response.score),
+          validQuestionIds.has(
+            response.questionId,
+          ) &&
+          isAssessmentScore(
+            response.score,
+          ),
       )
-      .map((response) => [response.questionId, response.score]),
+      .map(
+        (response) => [
+          response.questionId,
+          response.score,
+        ],
+      ),
   ) as AssessmentAnswers;
 }
 
 function answersToResponses(
   answers: AssessmentAnswers,
 ): AssessmentResponseInput[] {
-  return Object.entries(answers).map(([questionId, score]) => ({
-    questionId,
-    score,
-  }));
-}
-
-function clampIndex(index: number, questionCount: number) {
-  return Math.min(Math.max(index, 0), Math.max(questionCount - 1, 0));
-}
-
-function createSnapshot(answers: AssessmentAnswers, currentIndex: number) {
-  return JSON.stringify({
+  return Object.entries(
     answers,
-    currentIndex,
+  ).map(
+    ([questionId, score]) => ({
+      questionId,
+      score,
+    }),
+  );
+}
+
+function clampIndex(
+  index: number,
+  questionCount: number,
+) {
+  return Math.min(
+    Math.max(index, 0),
+    Math.max(
+      questionCount - 1,
+      0,
+    ),
+  );
+}
+
+function createLocalState(
+  currentAnswers:
+    AssessmentAnswers,
+  index: number,
+  draftVersion: number,
+): AssessmentLocalState {
+  return {
+    answers:
+      currentAnswers,
+    currentIndex: index,
+    draftVersion,
+    updatedAt:
+      new Date().toISOString(),
+  };
+}
+
+function createSnapshotKey(
+  currentAnswers:
+    AssessmentAnswers,
+  index: number,
+) {
+  return JSON.stringify({
+    answers:
+      currentAnswers,
+    currentIndex: index,
   });
 }
 
-function isAssessmentScore(value: unknown): value is AssessmentScore {
+function isAssessmentScore(
+  value: unknown,
+): value is AssessmentScore {
   return (
     typeof value === "number" &&
     Number.isInteger(value) &&

@@ -59,63 +59,47 @@ export default function RecommendationReady() {
   const [error, setError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [savingCareerIds, setSavingCareerIds] = useState<Set<string>>(
-    () => new Set(),
-  );
+  const [savingCareerIds, setSavingCareerIds] = useState<Set<string>>(() => new Set());
 
-  const loadDashboard = useCallback(
-    async (signal?: AbortSignal) => {
-      if (!normalizedAssessmentId) {
-        return;
-      }
+  const loadDashboardData = useCallback(
+    async (signal?: AbortSignal): Promise<DashboardData> => {
+      const [
+        batch,
+        history,
+        savedCareers,
+      ] = await Promise.all([
+        getRecommendation(
+          normalizedAssessmentId,
+          signal,
+        ),
+        getRecommendationHistory(
+          {
+            page: 1,
+            pageSize: 6,
+          },
+          signal,
+        ),
+        getSavedCareers(
+          {
+            page: 1,
+            pageSize: 50,
+          },
+          signal,
+        ),
+      ]);
 
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const [batch, history, savedCareers] = await Promise.all([
-          getRecommendation(normalizedAssessmentId, signal),
-          getRecommendationHistory(
-            {
-              page: 1,
-              pageSize: 6,
-            },
-            signal,
+      return {
+        batch,
+        history,
+        savedCareerIds: new Set(
+          savedCareers.savedCareers.map(
+            (savedCareer) =>
+              savedCareer.careerId,
           ),
-          getSavedCareers(
-            {
-              page: 1,
-              pageSize: 50,
-            },
-            signal,
-          ),
-        ]);
-
-        if (signal?.aborted) {
-          return;
-        }
-
-        setDashboardData({
-          batch,
-          history,
-          savedCareerIds: new Set(
-            savedCareers.savedCareers.map(
-              (savedCareer) => savedCareer.careerId,
-            ),
-          ),
-          savedCareerTotal: savedCareers.pagination.total,
-        });
-      } catch (caughtError) {
-        if (isAbortError(caughtError)) {
-          return;
-        }
-
-        setError(getErrorMessage(caughtError));
-      } finally {
-        if (!signal?.aborted) {
-          setIsLoading(false);
-        }
-      }
+        ),
+        savedCareerTotal:
+          savedCareers.pagination.total,
+      };
     },
     [normalizedAssessmentId],
   );
@@ -125,14 +109,63 @@ export default function RecommendationReady() {
       return;
     }
 
-    const controller = new AbortController();
+    const controller =
+      new AbortController();
 
-    void loadDashboard(controller.signal);
+    loadDashboardData(controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        setDashboardData(data);
+        setError(null);
+        setIsLoading(false);
+      })
+      .catch((caughtError: unknown) => {
+        if (
+          controller.signal.aborted ||
+          isAbortError(caughtError)
+        ) {
+          return;
+        }
+
+        setDashboardData(null);
+        setError(
+          getErrorMessage(caughtError),
+        );
+        setIsLoading(false);
+      });
 
     return () => {
       controller.abort();
     };
-  }, [loadDashboard, normalizedAssessmentId]);
+  }, [
+    loadDashboardData,
+    normalizedAssessmentId,
+  ]);
+
+  const handleRetry = useCallback(
+    async () => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const data =
+          await loadDashboardData();
+
+        setDashboardData(data);
+      } catch (caughtError) {
+        setDashboardData(null);
+        setError(
+          getErrorMessage(caughtError),
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [loadDashboardData],
+  );
 
   const handleToggleSaved = useCallback(
     async (recommendation: CareerRecommendation) => {
@@ -247,7 +280,9 @@ export default function RecommendationReady() {
     return (
       <RecommendationErrorState
         message={error || "Unable to load your recommendations."}
-        onRetry={() => void loadDashboard()}
+        onRetry={() => {
+          void handleRetry();
+        }}
       />
     );
   }
@@ -271,6 +306,7 @@ export default function RecommendationReady() {
             className="flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+
             <p>{saveError}</p>
           </div>
         ) : null}

@@ -7,11 +7,17 @@ import NotFound from "@/pages/errors/NotFound";
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
+
+import DashboardLayout from "@/layouts/DashboardLayout";
 import Dashboard from "@/pages/dashboard/Dashboard";
+import AssessmentHistory from "@/pages/assessments/AssessmentHistory";
+import SavedCareers from "@/pages/saved-careers/SavedCareers";
+import Profile from "@/pages/profile/Profile";
 import Assessment from "@/pages/onboarding/Assessment";
 import RecommendationGeneration from "@/pages/recommendations/RecommendationGeneration";
 import RecommendationReady from "@/pages/recommendations/RecommendationReady";
-import AssessmentProvider from "./providers/assessment/AssessmentProvider";
+
+import AssessmentProvider from "@/providers/assessment/AssessmentProvider";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 import GuestRoute from "@/routes/GuestRoute";
 
@@ -32,10 +38,24 @@ function App() {
           </Route>
 
           <Route element={<ProtectedRoute />}>
-            <Route
-              path="/dashboard"
-              element={<Dashboard />}
-            />
+            <Route element={<DashboardLayout />}>
+              <Route
+                path="/dashboard"
+                element={<Dashboard />}
+              />
+              <Route
+                path="/assessments"
+                element={<AssessmentHistory />}
+              />
+              <Route
+                path="/saved-careers"
+                element={<SavedCareers />}
+              />
+              <Route
+                path="/profile"
+                element={<Profile />}
+              />
+            </Route>
             
             <Route
               path="/onboarding/assessment"
@@ -55,8 +75,6 @@ function App() {
               path="/recommendations/:assessmentId"
               element={<RecommendationReady />}
             />
-
-            {/* <Route path="/profile" element={<Profile />} /> */}
           </Route>
           
           <Route path="*" element={<NotFound />} />

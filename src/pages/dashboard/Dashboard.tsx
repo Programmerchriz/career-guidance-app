@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
-  AlertTriangle,
   Bookmark,
   BrainCircuit,
   BriefcaseBusiness,
@@ -38,12 +37,9 @@ export default function Dashboard() {
 
   const [error, setError] = useState<string | null>(null);
 
-  const loadDashboard = useCallback(
-    async (signal?: AbortSignal): Promise<DashboardOverview> => {
-      return getDashboardOverview(signal);
-    },
-    [],
-  );
+  const loadDashboard = useCallback(async (signal?: AbortSignal) => {
+    return getDashboardOverview(signal);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,7 +54,7 @@ export default function Dashboard() {
         setError(null);
         setIsLoading(false);
       })
-      .catch((caughtError: unknown) => {
+      .catch((caughtError) => {
         if (controller.signal.aborted || isAbortError(caughtError)) {
           return;
         }
@@ -118,7 +114,7 @@ export default function Dashboard() {
       />
 
       <section
-        aria-label="User statistics"
+        aria-label="Dashboard statistics"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <DashboardStatCard
@@ -189,19 +185,15 @@ function DashboardErrorState({
 }) {
   return (
     <Card className="mx-auto max-w-xl border-border/60 text-center shadow-lg shadow-foreground/5">
-      <CardHeader className="items-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-          <AlertTriangle className="size-8" />
-        </div>
+      <CardHeader>
+        <CardTitle>Dashboard unavailable</CardTitle>
 
-        <CardTitle className="mt-4 text-2xl">Dashboard unavailable</CardTitle>
-
-        <CardDescription className="max-w-md">{message}</CardDescription>
+        <CardDescription>{message}</CardDescription>
       </CardHeader>
 
       <CardContent>
         <Button type="button" onClick={onRetry}>
-          <RefreshCw data-icon="inline-start" />
+          <RefreshCw className="size-4" />
           Try again
         </Button>
       </CardContent>
@@ -210,11 +202,9 @@ function DashboardErrorState({
 }
 
 function getErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return "Unable to load your dashboard.";
+  return error instanceof Error
+    ? error.message
+    : "Unable to load your dashboard.";
 }
 
 function isAbortError(error: unknown) {

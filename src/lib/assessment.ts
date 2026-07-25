@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api";
+import { apiFetch, apiFetchJson } from "@/lib/api";
 
 import type {
   AssessmentApiResponse,
@@ -10,6 +10,14 @@ import type {
   AssessmentResumeData,
   AssessmentSubmissionData,
 } from "@/types/assessment";
+
+import type {
+  AssessmentDetail,
+  AssessmentDetailResponse,
+  AssessmentHistoryData,
+  AssessmentHistoryResponse,
+  AssessmentStatus,
+} from "@/types/assessment-history";
 
 export async function getAssessmentQuestions(
   signal?: AbortSignal,
@@ -103,4 +111,58 @@ export async function submitAssessment(
   }
 
   return result.data;
+}
+
+export async function getAssessmentHistory({
+  page = 1,
+  pageSize = 10,
+  status,
+  signal,
+}: {
+  page?: number;
+  pageSize?: number;
+  status?: AssessmentStatus;
+  signal?: AbortSignal;
+} = {}): Promise<AssessmentHistoryData> {
+  const searchParams =
+    new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+
+  if (status) {
+    searchParams.set(
+      "status",
+      status,
+    );
+  }
+
+  const response =
+    await apiFetchJson<AssessmentHistoryResponse>(
+      `/assessment/history?${searchParams.toString()}`,
+      {
+        method: "GET",
+        signal,
+      },
+    );
+
+  return response.data;
+}
+
+export async function getAssessmentById(
+  assessmentId: string,
+  signal?: AbortSignal,
+): Promise<AssessmentDetail> {
+  const response =
+    await apiFetchJson<AssessmentDetailResponse>(
+      `/assessment/${encodeURIComponent(
+        assessmentId,
+      )}`,
+      {
+        method: "GET",
+        signal,
+      },
+    );
+
+  return response.data;
 }

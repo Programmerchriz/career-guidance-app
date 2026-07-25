@@ -135,10 +135,10 @@ function RecommendationRow({
                 variant: "outline",
                 size: "sm",
               }),
-              "w-full sm:w-auto",
+              "w-full sm:w-auto items-center",
             )}
           >
-            View
+            <span>View</span>
             <ArrowRight className="size-4" />
           </Link>
       </div>

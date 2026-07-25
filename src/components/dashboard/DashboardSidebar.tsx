@@ -1,11 +1,12 @@
 import {
   Bookmark,
   BrainCircuit,
+  Compass,
   LayoutDashboard,
   UserRound,
 } from "lucide-react";
 
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
 
@@ -36,12 +37,25 @@ export default function DashboardSidebar() {
   return (
     <aside className="hidden w-64 shrink-0 border-r border-border/60 bg-card/70 lg:block">
       <div className="sticky top-0 flex h-screen flex-col px-4 py-6">
-        <NavLink
-          to="/dashboard"
-          className="px-3 font-heading text-xl font-semibold tracking-tight"
+        <Link
+          to="/"
+          className="flex items-center gap-3 rounded-xl px-3 py-2"
+          aria-label="Return to home page"
         >
-          Career Guidance
-        </NavLink>
+          <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Compass className="size-5" />
+          </div>
+
+          <div className="min-w-0">
+            <p className="truncate font-heading text-lg font-semibold tracking-tight">
+              Career Guidance
+            </p>
+
+            <p className="text-xs text-muted-foreground">
+              Find your path
+            </p>
+          </div>
+        </Link>
 
         <nav className="mt-8 space-y-1">
           {navigationItems.map(({ label, to, icon: Icon }) => (

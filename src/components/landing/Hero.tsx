@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
 import { ArrowRight, Users, BrainCircuit } from "lucide-react";
 
@@ -7,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import Section from "@/components/shared/Section";
 
 export default function Hero() {
+  const { user } = useAuth();
+  const isAuthenticated = !!user;
+
   return (
     <Section
       className="relative overflow-hidden py-20 lg:py-28"
@@ -44,12 +48,21 @@ export default function Hero() {
 
             <div className="mt-10 flex flex-wrap gap-4">
               <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-                <Button size="lg" className="px-10 py-6 text-lg">
-                  <Link className="flex items-center" to="/signup">
-                    Get Started
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
+                { isAuthenticated ? (
+                  <Button size="lg" className="px-10 py-6 text-lg">
+                    <Link className="flex items-center" to="/dashboard">
+                      Dashboard
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button size="lg" className="px-10 py-6 text-lg">
+                    <Link className="flex items-center" to="/signup">
+                      Get Started
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </Link>
+                  </Button>
+                )}
               </motion.div>
 
               {/* <Button variant="outline" size="lg">

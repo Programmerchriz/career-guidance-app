@@ -16,6 +16,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <NeonAuthUIProvider
       authClient={authClient}
+      redirectTo="/dashboard"
       // social={{
       //   providers: ['google'],
       // }}

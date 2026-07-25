@@ -7,7 +7,7 @@ import {
 import "./index.css";
 
 import PublicLayout from "./layouts/PublicLayout";
-// import Navbar from "@/components/shared/Navbar/Navbar";
+import Navbar from "@/components/shared/Navbar/Navbar";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import Landing from "@/pages/landing/Landing";
 
@@ -48,7 +48,7 @@ function App() {
         </Route>
       </Route>
 
-      <Route element={<GuestRoute />}>
+      <Route element={<GuestRoute />}>        
         <Route path="/login" element={<Login />} />
 
         <Route

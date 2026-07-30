@@ -5,7 +5,6 @@ import Features from "@/components/landing/Features";
 import Testimonials from "@/components/landing/Testimonials";
 import FAQ from "@/components/landing/FAQ";
 import Contact from "@/components/landing/Contact";
-import Footer from "@/components/landing/Footer";
 
 export default function Landing() {
   return (
@@ -19,7 +18,6 @@ export default function Landing() {
       <Testimonials />
       <FAQ />
       <Contact />
-      <Footer />
     </motion.main>
   );
 }

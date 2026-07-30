@@ -32,7 +32,7 @@ export default function NotFound() {
         </p>
 
         <Button size="lg" className="mt-10 rounded-xl px-8">
-          <Link className="flex items-center" to="/">
+          <Link className="flex items-center" to="/dashboard">
             <ArrowLeft className="mr-2 h-5 w-5" />
             Home
           </Link>

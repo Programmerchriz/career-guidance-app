@@ -14,7 +14,7 @@ export default function ThemeToggle({
     <button
       onClick={toggleTheme}
       aria-label="Toggle Theme"
-      className={`relative flex items-center overflow-hidden rounded-xl ${bg ? "border border-border/60 bg-background/50 backdrop-blur-md hover:border-primary/50 justify-center hover:shadow-md h-11 w-11" : "ml-0.5 h-6 w-6"} transition-all duration-300 hover:cursor-pointer`}
+      className={`relative flex items-center overflow-hidden rounded-xl ${bg ? "border border-border/60 bg-background/50 backdrop-blur-md hover:border-primary/50 justify-center hover:shadow-md h-11 w-11" : "ml-0.5 h-6 w-full px-auto"} transition-all duration-300 hover:cursor-pointer`}
     >
       <Sun
         className={`

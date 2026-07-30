@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 import Section from "@/components/shared/Section";
-import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
 export default function Contact() {
@@ -31,21 +30,10 @@ export default function Contact() {
 
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}>
-            { isAuthenticated ? (
-              <Button size="lg" className="px-10 py-6 text-lg">
-                <Link className="flex items-center" to="/dashboard">
-                  Dashboard
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-            ) : (
-              <Button size="lg" className="px-10 py-6 text-lg">
-                <Link className="flex items-center" to="/signup">
-                  Get Started
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-            )}
+            <Link className="w-full mx-auto flex items-center text-lg px-10 py-3 rounded-full bg-primary text-primary-foreground hover:bg-primary/80" to="/dashboard">
+              { isAuthenticated ? "Dashboard" : "Get Started" }
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
           </motion.div>
 
           {/* <Button variant="outline" size="lg">

@@ -64,18 +64,20 @@ export default function UserMenu({
         <DropdownMenuGroup>
           <DropdownMenuItem
             onClick={() => navigateTo("/profile")}
+            className="hover:cursor-pointer"
           >
             <User className="mr-2 h-4 w-4" />
             My Profile
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => navigateTo("/settings")}
+            onClick={() => navigateTo("/profile")}
+            className="hover:cursor-pointer"
           >
             <Settings className="mr-2 h-4 w-4" />
             Settings
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <ThemeToggle bg={false}/> Theme
+            <ThemeToggle bg={false} />
           </DropdownMenuItem>
         </DropdownMenuGroup>
 

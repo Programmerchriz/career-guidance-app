@@ -36,7 +36,7 @@ export default function DashboardHeader({
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
-            <Sparkles className="size-4" />
+            {/* <Sparkles className="size-4" /> */}
             Personalized workspace
           </div>
 

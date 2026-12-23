@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { SignUpForm } from "@neondatabase/auth-ui";
 import { neonLocalization } from "@/lib/neonLocalization";
 
+import { Link } from "react-router-dom";
+
 import AuthLayout from "@/components/auth/AuthLayout";
 
 export default function Register() {
@@ -27,6 +29,16 @@ export default function Register() {
         <SignUpForm
           localization={neonLocalization}
         />
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="font-medium text-primary hover:underline"
+          >
+            Log in
+          </Link>
+        </p>
       </motion.div>
     </AuthLayout>
   );

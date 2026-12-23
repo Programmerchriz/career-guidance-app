@@ -8,6 +8,7 @@ A modern React application that helps users discover suitable career paths throu
 
 - Modern Responsive Landing Page
 - User Authentication
+- Login and signup pages with links to switch between them
 - User Profile
 - Multi-Step Career Assessment
 - Progress Tracking

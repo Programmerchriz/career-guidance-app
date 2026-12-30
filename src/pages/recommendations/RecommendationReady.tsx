@@ -10,7 +10,6 @@ import {
   BriefcaseBusiness,
   LoaderCircle,
   RefreshCw,
-  Sparkles,
   Target,
 } from "lucide-react";
 
@@ -60,6 +59,13 @@ export default function RecommendationReady() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [savingCareerIds, setSavingCareerIds] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, [normalizedAssessmentId]);
 
   const loadDashboardData = useCallback(
     async (signal?: AbortSignal): Promise<DashboardData> => {
@@ -382,7 +388,7 @@ function DashboardHeader({
     >
       <div className="max-w-3xl space-y-4">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
-          <Sparkles className="size-4" />
+          {/* <Sparkles className="size-4" /> */}
           Recommendations ready
         </div>
 

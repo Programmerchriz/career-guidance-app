@@ -344,10 +344,6 @@ export default function RecommendationGeneration() {
               </div>
             </div>
           )}
-
-          <p className="text-xs text-muted-foreground">
-            Assessment reference: {assessmentId}
-          </p>
         </CardContent>
       </Card>
     </section>

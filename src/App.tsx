@@ -1,12 +1,9 @@
-import {
-  // Outlet,
-  Route,
-  Routes,
-} from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 import "./index.css";
 
 import PublicLayout from "./layouts/PublicLayout";
+import AuthenticatedFlowLayout from "@/layouts/AuthenticatedFlowLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import Landing from "@/pages/landing/Landing";
 
@@ -32,7 +29,6 @@ import ProtectedRoute from "@/routes/ProtectedRoute";
 import GuestRoute from "@/routes/GuestRoute";
 import PublicRoute from "@/routes/PublicRoute";
 
-
 function App() {
   return (
     <Routes>
@@ -47,56 +43,39 @@ function App() {
         </Route>
       </Route>
 
-      <Route element={<GuestRoute />}>        
+      <Route element={<GuestRoute />}>
         <Route path="/login" element={<Login />} />
-
-        <Route
-          path="/signup"
-          element={<Register />}
-        />
+        <Route path="/signup" element={<Register />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/dashboard"
-            element={<Dashboard />}
-          />
-
-          <Route
-            path="/assessments"
-            element={<AssessmentHistory />}
-          />
-
-          <Route
-            path="/saved-careers"
-            element={<SavedCareers />}
-          />
-
-          <Route
-            path="/profile"
-            element={<Profile />}
-          />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/assessments" element={<AssessmentHistory />} />
+          <Route path="/saved-careers" element={<SavedCareers />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
 
-        <Route
-          path="/onboarding/assessment"
-          element={
-            <AssessmentProvider>
-              <Assessment />
-            </AssessmentProvider>
-          }
-        />
+        <Route element={<AuthenticatedFlowLayout />}>
+          <Route
+            path="/onboarding/assessment"
+            element={
+              <AssessmentProvider>
+                <Assessment />
+              </AssessmentProvider>
+            }
+          />
 
-        <Route
-          path="/recommendations/generate"
-          element={<RecommendationGeneration />}
-        />
+          <Route
+            path="/recommendations/generate"
+            element={<RecommendationGeneration />}
+          />
 
-        <Route
-          path="/recommendations/:assessmentId"
-          element={<RecommendationReady />}
-        />
+          <Route
+            path="/recommendations/:assessmentId"
+            element={<RecommendationReady />}
+          />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFound />} />
